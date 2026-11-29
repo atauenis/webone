@@ -178,7 +178,7 @@ namespace WebOne
 						Console.WriteLine();
 						Log.WriteLine(true, false, "CA Certificate will be new, so import it to browser(s) after build succeeds.");
 						CreateRootCertificate();
-#if NET6_0
+#if !NET9_0_OR_GREATER
 						RootCertificate = new X509Certificate2(X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12));
 #else
 						byte[] pkcs12Bytes = X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12);
@@ -190,7 +190,7 @@ namespace WebOne
 					}
 					try
 					{
-#if NET6_0
+#if !NET9_0_OR_GREATER
 						RootCertificate = new X509Certificate2(X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12));
 #else
 						byte[] pkcs12Bytes = X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12);
