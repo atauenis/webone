@@ -46,6 +46,8 @@ namespace WebOne
 		bool EnableTransliteration = false;
 		bool NoKeepAlive = false;
 
+		bool InternalRedirected = false; //workaround for infinite loops
+
 		string DumpFile = null;
 
 		/// <summary>
@@ -522,6 +524,7 @@ namespace WebOne
 										Log.WriteLine(" Fix to {0} internally", NewUrlInternal);
 										Dump("~Internal redirect to: " + NewUrlInternal);
 										RequestURL = new Uri(NewUrlInternal);
+										InternalRedirected = true;
 										break;
 									case EditSetActionRules.AddRedirect:
 										string NewUrl302 = "";
@@ -1976,6 +1979,7 @@ namespace WebOne
 									ResponseHttpVersion = new Version(Edit.Value);
 									break;
 								case EditSetActionRules.AddInternalRedirect:
+									if (InternalRedirected) break;
 									bool UseRegEx = (Set.UrlMasks.Count == 1 && GetCachedRegex(Set.UrlMasks[0]).GetGroupNames().Count() > 1);
 #if DEBUG
 									if (UseRegEx) Log.WriteLine(" RegExp groups are available on {0}.", Set.UrlMasks[0]);
