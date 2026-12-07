@@ -332,6 +332,9 @@ namespace WebOne
 								case "CodepageEBCDIC":
 									ConfigFile.CodepageEBCDIC = CodePagesEncodingProvider.Instance.GetEncoding(Option.Value);
 									break;
+								case "CodepageISO":
+									ConfigFile.CodepageISO = CodePagesEncodingProvider.Instance.GetEncoding(Option.Value);
+									break;
 								default:
 									Log.WriteLine(true, false, "Warning: Unknown server option {0} in {1}.", Option.Key, Option.Location);
 									break;

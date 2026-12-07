@@ -209,7 +209,7 @@ namespace WebOne
 			*/
 
 			// Export the issued certificate with private key.
-#if NET6_0
+#if !NET9_0_OR_GREATER
 			X509Certificate2 certificateWithKey = new(certificate.CopyWithPrivateKey(rsa).Export(X509ContentType.Pkcs12));
 #else
 			byte[] pkcs12Bytes = certificate.CopyWithPrivateKey(rsa).Export(X509ContentType.Pkcs12);

@@ -100,13 +100,27 @@ namespace WebOne
 						return;
 					}
 					string[] HttpCommandParts = HttpRequestLine.Split(' ');
+
 					if (HttpRequestLine.StartsWith("CONNECT") && HttpRequestLine.Contains('\n'))
 					{
 						//fix "Dropped: Non-HTTP connection: CONNECT www.sannata.org:443 HTTP/1.0User-Agent: Mozilla/3.04Gold (WinNT; U)"
 						string HttpRequestLineNetscapeBug = HttpRequestLine.Substring(0, HttpRequestLine.IndexOf('\n'));
 						HttpCommandParts = HttpRequestLineNetscapeBug.Split(' ');
 					}
-					else if (HttpCommandParts.Length != 3 || HttpCommandParts[2].Length != 8)
+					if (HttpCommandParts.Length == 2)
+					{
+						//fix "Dropped: Non-HTTPS connection: GET /rdr/pprdr.asp" (GAIM 1.5.1)
+						switch (HttpCommandParts[0])
+						{
+							case "GET":
+							case "POST":
+							case "OPTIONS":
+							case "PUT":
+								HttpCommandParts = new string[3] { HttpCommandParts[0], HttpCommandParts[1], "HTTP/1.1"};
+								break;
+						}
+					}
+					if (HttpCommandParts.Length != 3 || HttpCommandParts[2].Length != 8)
 					{
 						if (Backend is SslClient)
 						{

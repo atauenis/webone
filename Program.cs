@@ -178,7 +178,7 @@ namespace WebOne
 						Console.WriteLine();
 						Log.WriteLine(true, false, "CA Certificate will be new, so import it to browser(s) after build succeeds.");
 						CreateRootCertificate();
-#if NET6_0
+#if !NET9_0_OR_GREATER
 						RootCertificate = new X509Certificate2(X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12));
 #else
 						byte[] pkcs12Bytes = X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12);
@@ -190,7 +190,7 @@ namespace WebOne
 					}
 					try
 					{
-#if NET6_0
+#if !NET9_0_OR_GREATER
 						RootCertificate = new X509Certificate2(X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12));
 #else
 						byte[] pkcs12Bytes = X509Certificate2.CreateFromPemFile(ConfigFile.SslCertificate, ConfigFile.SslPrivateKey).Export(X509ContentType.Pkcs12);
@@ -568,104 +568,107 @@ namespace WebOne
 				case "iso-8859":
 				case "iso8859":
 					/* ISO-8859 standartized code pages */
-					switch (ConfigFile.CodepageCulture.TwoLetterISOLanguageName.ToLower())
-					{
-						default:
-							/*
-							 * ISO-8859-1 = Latin-1 (Western European)
-							 * English, Faeroese, German, Icelandic, Irish, Italian, Norwegian, Portuguese, Rhaeto-Romanic, Scottish Gaelic, Spanish, Catalan, and Swedish
-							 * Danish (partial), Dutch (partial), Finnish (partial), French (partial)
-							 * Not supported on some macOS servers! To skip NULL return, use CP1252, which is 75% same as Latin-1.
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-1") ?? CodePagesEncodingProvider.Instance.GetEncoding("windows-1252");
-						case "bs":
-						case "pl":
-						case "cr":
-						case "cz":
-						case "sk":
-						case "sl":
-						//case "sr":
-						case "hu":
-							/*
-							 * ISO-8859-2 = Latin-2 (Central European)
-							 * Bosnian, Polish, Croatian, Czech, Slovak, Slovene, Serbian Latin, and Hungarian
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-2");
-						case "mt":
-						case "eo":
-							/*
-							 * ISO-8859-3 = Latin-3 (South European)
-							 * Maltese and Esperanto
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-3");
-						case "kl":
-						case "se":
-							/*
-							 * ISO-8859-4 = Latin-4 (North European)
-							 * Greenlandic, and Sami
-							 * Sometimes also Estonian, Latvian, Lithuanian
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-4");
-						case "be":
-						case "bu":
-						case "mk":
-						case "ru":
-						case "sr":
-						case "ua":
-							/*
-							 * ISO-8859-5 = Cyrillic
-							 * Belarusian, Bulgarian, Macedonian, Russian, Serbian Cyrillic, and Ukrainian (partial)
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-5");
-						case "ar":
-							/*
-							 * ISO-8859-6 = Arabic
-							 * Arabic language
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-6");
-						case "gr":
-							/*
-							 * ISO-8859-7 = Greek
-							 * Modern Greek, Ancient Greek
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-7");
-						case "hw":
-							/*
-							 * ISO-8859-8 = Hebrew
-							 * Hebrew
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-8");
-						case "tr":
-							/*
-							 * ISO-8859-9 = Latin-9 (Turkish)
-							 * Turkish
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-9");
-						//case "es":
-						case "lv":
-						case "lt":
-							/*
-							 * ISO-8859-13 - Latin-7 (Baltic Rim)
-							 * Estonian, Latvian and Lithuanian
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-13");
-						case "fr":
-						case "fi":
-						case "es":
-							/*
-							 * ISO-8859-15 - Latin-9 / Latin-0
-							 * French, Finnish and Estonian.
-							 */
-							return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-15");
-							/*
-							 * ISO-8859 parts # 10, 11, 12, 14, 16 are not supported by .NET 6.0:
-							 * 10 - Latin-6 (Nordic)
-							 * 11 - Thai
-							 * 12 - Devanagari
-							 * 14 - Latin-8 (Celtic)
-							 * 16 - Latin-10 (South-Eastern)
-							*/
-					}
+					if (ConfigFile.CodepageISO != null)
+						return ConfigFile.CodepageISO;
+					else
+						switch (ConfigFile.CodepageCulture.TwoLetterISOLanguageName.ToLower())
+						{
+							default:
+								/*
+								 * ISO-8859-1 = Latin-1 (Western European)
+								 * English, Faeroese, German, Icelandic, Irish, Italian, Norwegian, Portuguese, Rhaeto-Romanic, Scottish Gaelic, Spanish, Catalan, and Swedish
+								 * Danish (partial), Dutch (partial), Finnish (partial), French (partial)
+								 * Not supported on some macOS servers! To skip NULL return, use CP1252, which is 75% same as Latin-1.
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-1") ?? CodePagesEncodingProvider.Instance.GetEncoding("windows-1252");
+							case "bs":
+							case "pl":
+							case "cr":
+							case "cz":
+							case "sk":
+							case "sl":
+							//case "sr":
+							case "hu":
+								/*
+								 * ISO-8859-2 = Latin-2 (Central European)
+								 * Bosnian, Polish, Croatian, Czech, Slovak, Slovene, Serbian Latin, and Hungarian
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-2");
+							case "mt":
+							case "eo":
+								/*
+								 * ISO-8859-3 = Latin-3 (South European)
+								 * Maltese and Esperanto
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-3");
+							case "kl":
+							case "se":
+								/*
+								 * ISO-8859-4 = Latin-4 (North European)
+								 * Greenlandic, and Sami
+								 * Sometimes also Estonian, Latvian, Lithuanian
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-4");
+							case "be":
+							case "bu":
+							case "mk":
+							case "ru":
+							case "sr":
+							case "ua":
+								/*
+								 * ISO-8859-5 = Cyrillic
+								 * Belarusian, Bulgarian, Macedonian, Russian, Serbian Cyrillic, and Ukrainian (partial)
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-5");
+							case "ar":
+								/*
+								 * ISO-8859-6 = Arabic
+								 * Arabic language
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-6");
+							case "gr":
+								/*
+								 * ISO-8859-7 = Greek
+								 * Modern Greek, Ancient Greek
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-7");
+							case "hw":
+								/*
+								 * ISO-8859-8 = Hebrew
+								 * Hebrew
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-8");
+							case "tr":
+								/*
+								 * ISO-8859-9 = Latin-9 (Turkish)
+								 * Turkish
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-9");
+							//case "es":
+							case "lv":
+							case "lt":
+								/*
+								 * ISO-8859-13 - Latin-7 (Baltic Rim)
+								 * Estonian, Latvian and Lithuanian
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-13");
+							case "fr":
+							case "fi":
+							case "es":
+								/*
+								 * ISO-8859-15 - Latin-9 / Latin-0
+								 * French, Finnish and Estonian.
+								 */
+								return CodePagesEncodingProvider.Instance.GetEncoding("iso-8859-15");
+								/*
+								 * ISO-8859 parts # 10, 11, 12, 14, 16 are not supported by .NET 6.0:
+								 * 10 - Latin-6 (Nordic)
+								 * 11 - Thai
+								 * 12 - Devanagari
+								 * 14 - Latin-8 (Celtic)
+								 * 16 - Latin-10 (South-Eastern)
+								*/
+						}
 				case "0":
 				case "asis":
 					return null;

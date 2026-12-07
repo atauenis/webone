@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -123,15 +124,38 @@ namespace WebOne
 				}
 			}
 
+			// Per RFC 9110 s7.6.1 and RFC 9113 s8.2.2, hop-by-hop headers (including any
+			// headers named in Connection) must not be forwarded upstream; HTTP/2 servers
+			// reject them with PROTOCOL_ERROR (0x1).
+			HashSet<string> hopByHopHeaders = null;
+			string connectionHeader = RequestHeaders["Connection"];
+			if (!string.IsNullOrWhiteSpace(connectionHeader))
+			{
+				hopByHopHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				foreach (string token in connectionHeader.Split(','))
+				{
+					string name = token.Trim();
+					if (name.Length > 0) hopByHopHeaders.Add(name);
+				}
+			}
+
 			foreach (var rqhdr in RequestHeaders.AllKeys)
 			{
-				if (rqhdr.EndsWith("-Encoding") && RequestHeaders[rqhdr].Contains("xpress") && ConfigFile.AllowHttpCompression)
+				if (rqhdr.EndsWith("-Encoding", StringComparison.OrdinalIgnoreCase) && RequestHeaders[rqhdr].Contains("xpress") && ConfigFile.AllowHttpCompression)
 				{ Log.WriteLine(" Warning: This connection to server may use unsupported 'xpress' compression algorithm. Consider set AllowHttpCompression=false to get out some possible errors."); }
 
-				if (!rqhdr.StartsWith("Proxy-") &&
-				!rqhdr.EndsWith("-Encoding") &&
-				rqhdr != "Host")
-					Request.Headers.TryAddWithoutValidation(rqhdr, RequestHeaders[rqhdr]);
+				if (rqhdr.StartsWith("Proxy-", StringComparison.OrdinalIgnoreCase) ||
+					rqhdr.EndsWith("-Encoding", StringComparison.OrdinalIgnoreCase) ||
+					rqhdr.Equals("Host", StringComparison.OrdinalIgnoreCase) ||
+					rqhdr.Equals("Connection", StringComparison.OrdinalIgnoreCase) ||
+					rqhdr.Equals("Keep-Alive", StringComparison.OrdinalIgnoreCase) ||
+					rqhdr.Equals("Upgrade", StringComparison.OrdinalIgnoreCase) ||
+					(rqhdr.Equals("TE", StringComparison.OrdinalIgnoreCase) && !string.Equals(RequestHeaders[rqhdr]?.Trim(), "trailers", StringComparison.OrdinalIgnoreCase)) ||
+					(hopByHopHeaders != null && hopByHopHeaders.Contains(rqhdr)))
+				{
+					continue;
+				}
+				Request.Headers.TryAddWithoutValidation(rqhdr, RequestHeaders[rqhdr]);
 			}
 			if (RequestStream != null)
 			{

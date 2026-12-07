@@ -64,6 +64,11 @@ namespace WebOne
 		public static Encoding CodepageEBCDIC = null;
 
 		/// <summary>
+		/// Default ISO-8859 single-byte code page
+		/// </summary>
+		public static Encoding CodepageISO = null;
+
+		/// <summary>
 		/// Single-byte code pages culture used on this proxy server
 		/// </summary>
 		public static System.Globalization.CultureInfo CodepageCulture = System.Globalization.CultureInfo.CurrentCulture;
