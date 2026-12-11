@@ -23,11 +23,14 @@
 dotnet restore
 dotnet publish -c Release -r linux-x64 -t:CreateDeb,CreateRpm,Clean
 dotnet publish -c ReleaseSC -r linux-arm64 -t:CreateDeb,CreateRpm,Clean
-@echo Fix file names of RedHat packages...	(works only with RTM builds)
+dotnet publish -c ReleaseSC -r linux-arm -t:CreateDeb,CreateRpm,Clean
+@echo Fix file names of RedHat packages...		(works only with RTM builds)
 @cd bin\Release\net10.0\linux-x64\
 @ren webone.?.??.?.linux-amd64.rpm webone.?.??.?.linux-x86_64.rpm
 @cd ..\..\..\..\bin\ReleaseSC\net10.0\linux-arm64
 @ren webone.?.??.?.linux-arm64.rpm webone.?.??.?.linux-aarch64.rpm
+@cd ..\..\..\..\bin\ReleaseSC\net10.0\linux-arm
+@ren webone.?.??.?.linux-armhf.rpm webone.?.??.?.linux-armhfp.rpm
 @cd ..\..\..\..\
 dotnet publish -c Release -r osx-x64 -t:CreateZip,Clean
 dotnet publish -c Release -r osx-arm64 -t:CreateZip,Clean
