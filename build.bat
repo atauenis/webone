@@ -1,4 +1,4 @@
-@echo WebOne build script	30.10.2025
+@echo WebOne build script	11.12.2026
 @echo.
 
 @echo Clean up directories:
@@ -22,15 +22,20 @@
 @echo Building WebOne for Debian/Ubuntu, RedHat/CentOS, macOS and Windows...
 dotnet restore
 dotnet publish -c Release -r linux-x64 -t:CreateDeb,CreateRpm,Clean
-dotnet publish -c ReleaseSC -r linux-arm -t:CreateDeb,CreateRpm,Clean
 dotnet publish -c ReleaseSC -r linux-arm64 -t:CreateDeb,CreateRpm,Clean
+@echo Fix file names of RedHat packages...	(works only with RTM builds)
+@cd bin\Release\net10.0\linux-x64\
+@ren webone.?.??.?.linux-amd64.rpm webone.?.??.?.linux-x86_64.rpm
+@cd ..\..\..\..\bin\ReleaseSC\net10.0\linux-arm64
+@ren webone.?.??.?.linux-arm64.rpm webone.?.??.?.linux-aarch64.rpm
+@cd ..\..\..\..\
 dotnet publish -c Release -r osx-x64 -t:CreateZip,Clean
 dotnet publish -c Release -r osx-arm64 -t:CreateZip,Clean
 dotnet publish -c Release -r win-x86 -t:CreateZip,Clean
 dotnet publish -c ReleaseSC -r win-x86 -t:CreateZip,Clean
 dotnet publish -c Release -r win-arm64 -t:CreateZip,Clean
 dotnet publish -c Release -r win-x64 -t:CreateZip,Clean
-@rem Win32 build must be last because else VS debugging will be broken.
+@rem Win32 build must be last because else debugging under VS will be broken.
 @echo.
 @echo All platforms and kinds of packages are processed.
 @echo.
@@ -57,6 +62,6 @@ dotnet deb install
 
 :NoNetSDK
 @echo ERROR:
-@echo You need to have Microsoft .NET SDK 8 or Microsoft Visual Studio 2022+.
-@echo Download it here: https://dotnet.microsoft.com/en-us/download/dotnet/8.0
-@echo          or here: https://visualstudio.microsoft.com/en/vs/community/
+@echo You need to have Microsoft .NET SDK 10 or Microsoft Visual Studio 2026.
+@echo Download it here: https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+@echo          or here: https://visualstudio.microsoft.com/vs/community/
